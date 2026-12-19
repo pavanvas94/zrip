@@ -1,0 +1,23 @@
+{
+  "title": "ZRIP: Sub-Second to Sub-50ms Incremental C and C++ Compilation: Bypassing Translation-Unit Redundancy via Function-Scoped Pruning, Single-Pass SSA Lowering, and In-Place ELF64 Patching",
+  "upload_type": "software",
+  "description": "ZRIP (Zero-Redundancy Incremental Pipeline) and its drop-in compiler/linker driver zripc achieve sub-second to sub-50ms incremental C and C++ compilation via function-scoped AST/IR pruning, 8-construct header-symbol closure, single-pass SSA lowering (TPDE-LLVM), and zero-copy in-place ELF64 binary patching.",
+  "creators": [
+    {
+      "name": "Vasantharao, Pavan"
+    },
+    {
+      "name": "Bysani, Nishanth"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Incremental Compilation",
+    "C++",
+    "Compilers",
+    "LLVM",
+    "Clang",
+    "ELF64 Binary Patching",
+    "TPDE-LLVM"
+  ]
+}
