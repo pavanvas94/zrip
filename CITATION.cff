@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use ZRIP or zripc in your research or build infrastructure, please cite it as below."
+title: "ZRIP: Sub-Second to Sub-50ms Incremental C and C++ Compilation via Function-Scoped Pruning, Single-Pass SSA Lowering, and In-Place ELF64 Patching"
+version: 1.0.0
+date-released: 2026-12-20
+url: "https://github.com/pavanvas94/zrip"
+repository-code: "https://github.com/pavanvas94/zrip"
+license: Apache-2.0
+authors:
+  - family-names: "Vasantharao"
+    given-names: "Pavan"
+  - family-names: "Bysani"
+    given-names: "Nishanth"

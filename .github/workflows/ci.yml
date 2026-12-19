@@ -1,0 +1,25 @@
+name: ZRIP Differential Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-elf64-and-suites:
+    name: Native C++20 Engine & Differential Suite (x86-64 Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile and run native C++20 ELF64 engine & test runner (-O3)
+        run: |
+          clang++ -std=c++20 -O3 src/zrip_cpp20_test_runner.cpp -o zrip_test_runner_ci
+          ./zrip_test_runner_ci
+
+      - name: Verify 44-case differential report & benchmark artifacts
+        run: |
+          python3 -c "import json; r=json.load(open('unified_differential_harness_report.json')); assert r['passed']==44 and r['failed']==0, r; print('Verified 44/44 differential cases:', r['suites'])"
