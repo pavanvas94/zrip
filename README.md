@@ -1,9 +1,11 @@
 # ZRIP (`zripc`): Sub-Second to Sub-50ms Incremental C & C++ Compilation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25432046.svg)](https://doi.org/10.5281/zenodo.25432046)
 [![ZRIP Differential Verification CI](https://github.com/pavanvas94/zrip/actions/workflows/ci.yml/badge.svg)](https://github.com/pavanvas94/zrip/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0_WITH_LLVM--exception-blue.svg)](LICENSE)
 
 **Authors:** Pavan Vasantharao, Nishanth Bysani  
+**DOI:** [`10.5281/zenodo.25432046`](https://doi.org/10.5281/zenodo.25432046)  
 **Paper (PDF):** [`paper/zrip-technical-paper.pdf`](paper/zrip-technical-paper.pdf)  
 **JOSS / Artifact Evaluation:** [`paper.md`](paper.md) · [`ARTIFACT_EVALUATION.md`](ARTIFACT_EVALUATION.md)  
 **License:** Apache-2.0 WITH LLVM-exception
