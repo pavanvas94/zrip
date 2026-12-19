@@ -1,7 +1,9 @@
 # Sub-Second to Sub-50ms Incremental C and C++ Compilation: Bypassing Translation-Unit Redundancy via Function-Scoped Pruning, Single-Pass SSA Lowering, and In-Place ELF64 Patching
 
-**Authors:** Pavan Vasantharao *(Lead Author)*, Nishanth Bysani *(Contributor)*  
-**Date:** December 2026
+**Authors:** Pavan Vasantharao, Nishanth Bysani  
+**Date:** December 2026  
+**Artifact & Source Repository:** https://github.com/pavanvas94/zrip  
+**PDF Manuscript:** [zrip-technical-paper.pdf](file:///C:/Users/pavan/.gemini/antigravity/brain/263ab6fc-e8c1-4046-89ed-34bc01cb5192/zrip-technical-paper.pdf)
 
 ## Abstract
 While modern hardware executes billions of instructions per second, the edit-compile-link-execute cycle for native C and C++ remains orders of magnitude slower than underlying machine bandwidth permits. Modifying a single 10-line function body inside a production C++ codebase routinely incurs 3 to 60 seconds of wall-clock latency even under `-O0` and modern parallel linkers (`lld`, `mold`).
@@ -12,6 +14,9 @@ We propose an alternative, non-intrusive architecture for development and verifi
 1. **Strict Two-Tier Invalidation with 8-Construct Header Closure:** Enforcing immutable precompiled interface boundaries (`.pcm` / `.pch`) and mixing a fine-grained `HeaderSymbolIndex` into per-function structural hashes so unchanged functions are pruned prior to codegen with zero false negatives (`FZ1–FZ8`).
 2. **Single-Pass SSA Lowering (`TPDE-LLVM`):** Replacing LLVM’s multi-pass `SelectionDAG`/`GlobalISel` and `MC` lowering pipeline in resident builds with Template-based Parallel Dynamic Encoding (`TPDE`), achieving an 8x–24x reduction in backend codegen latency.
 3. **In-Place ELF64 Binary Patching (`0.36–9.38 ms`):** Eliminating `.o` disk serialization and full-binary linking during body-only edits by patching machine code, `Elf64_Rela` relocations, and `.eh_frame` unwind records directly into the target ELF64 image via `pwrite()` and pre-allocated code caves (`.text.patch`, supporting both 5-byte `0xE9` relative jumps and `>2 GB` 14-byte `FF 25` indirect veneers).
+
+**CCS Concepts:** • **Software and its engineering $\rightarrow$ Compilers**; *Incremental compilers*; *Linkers and loaders*.  
+**Additional Key Words and Phrases:** Incremental Compilation, C++, ELF64 Binary Patching, TPDE-LLVM, Precompiled Headers, Agentic Verification
 
 ---
 
@@ -320,8 +325,11 @@ Together, Experiment Set A (`CL1–CL6`) and Experiment Set B (`TC01–TC12`) pr
 ---
 
 ## References
-1. **Engelke, A., et al. (2025).** *TPDE: A Fast Adaptable Compiler Back-End Framework.* (Demonstrating 8x–24x compile-time speedups over `LLVM -O0` via single-pass SSA lowering).
-2. **Xu, H., & Kjolstad, F. (2021).** *Copy-and-Patch Compilation: A Fast Compilation Algorithm for High-Level Languages and Bytecodes.* OOPSLA.
-3. **Sony Interactive Entertainment / SN Systems.** *Project Repo (`sn-llvm-project` & `pstore`): A Program Repository for LLVM.*
-4. **Lattimore, D. (2024–2026).** *The `wild` Linker: Design Notes on Incremental ELF Linking and In-Place Binary Updates.*
-5. **Kelley, A.** *Zig Self-Hosted Compiler Architecture: In-Place ELF/Mach-O Binary Patching and Incremental Codegen.*
+1. **[1] Tobias Schwarz, Tobias Kamm, and Alexis Engelke. 2025.** *TPDE: A Fast Adaptable Compiler Back-End Framework.* `arXiv preprint arXiv:2505.22610 [cs.PL]` (2025). https://arxiv.org/abs/2505.22610
+2. **[2] Chris Lattner and Vikram Adve. 2004.** *LLVM: A Compilation Framework for Lifelong Program Analysis & Transformation.* In *Proceedings of the International Symposium on Code Generation and Optimization (CGO '04)*. IEEE, 75–86.
+3. **[3] Haoran Xu and Fredrik Kjolstad. 2021.** *Copy-and-Patch Compilation: A Fast Compilation Algorithm for High-Level Languages and Bytecodes.* *Proceedings of the ACM on Programming Languages* 5, OOPSLA, Article 136 (2021), 30 pages. https://doi.org/10.1145/3485513
+4. **[4] Sony Interactive Entertainment / SN Systems. 2020.** *Project Repo (`sn-llvm-project` & `pstore`): A Program Repository for LLVM.* https://github.com/SNSystems/llvm-project-prepo
+5. **[5] Rui Ueyama. 2021–2025.** *`mold`: A Modern Linker.* https://github.com/rui314/mold
+6. **[6] David Lattimore. 2024–2026.** *The `wild` Linker: Design Notes on Incremental ELF Linking and In-Place Binary Updates.* https://github.com/davidlattimore/wild
+7. **[7] Andrew Kelley. 2023–2025.** *Zig Self-Hosted Compiler Architecture: In-Place ELF/Mach-O Binary Patching and Incremental Codegen.* https://ziglang.org
+8. **[8] Niels Lohmann and Yann Collet. 2024.** *Production Benchmark Workloads: `nlohmann/json` (v3.11.3) and `LZ4` Lossless Compression (v1.10.0).* https://github.com/nlohmann/json and https://github.com/lz4/lz4

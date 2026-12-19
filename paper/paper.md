@@ -10,12 +10,7 @@ tags:
   - binary patching
 authors:
   - name: Pavan Vasantharao
-    affiliation: 1
   - name: Nishanth Bysani
-    affiliation: 1
-affiliations:
-  - name: Independent Systems Architecture & Compiler Research
-    index: 1
 date: 20 December 2026
 bibliography: paper.bib
 ---

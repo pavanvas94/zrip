@@ -1,6 +1,6 @@
 # ZRIP (`zripc`): Sub-Second to Sub-50ms Incremental C & C++ Compilation
 
-**Authors:** Pavan Vasantharao *(Lead Author)*, Nishanth Bysani *(Contributor)*  
+**Authors:** Pavan Vasantharao, Nishanth Bysani  
 **Paper (PDF):** [`paper/zrip-technical-paper.pdf`](paper/zrip-technical-paper.pdf)  
 **JOSS / Artifact Evaluation:** [`paper.md`](paper.md) · [`ARTIFACT_EVALUATION.md`](ARTIFACT_EVALUATION.md)  
 **License:** Apache-2.0 WITH LLVM-exception
