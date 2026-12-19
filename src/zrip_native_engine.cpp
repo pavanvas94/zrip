@@ -552,6 +552,7 @@ int64_t zrip_cpp20_prune_llvm_ir(
     return static_cast<int64_t>(out_pos);
 }
 
+#ifdef ZRIP_FREESTANDING
 extern "C" void* memset(void* dst, int val, size_t n) {
     uint8_t* d = static_cast<uint8_t*>(dst);
     uint8_t v = static_cast<uint8_t>(val);
@@ -575,3 +576,4 @@ extern "C" void* memcpy(void* dst, const void* src, size_t n) {
 extern "C" __attribute__((weak)) int64_t _start() {
     return 0;
 }
+#endif

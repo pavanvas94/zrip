@@ -1,12 +1,13 @@
 // ============================================================================
 // zrip_win32_runtime.h
-// Minimal, Zero-Conflict C++20 Win32 + MSVCRT & ELF64 W^X Execution Header
-// Compiles in <50ms with Clang 18.1.6 (`-cc1 -triple x86_64-pc-windows-msvc -std=c++20 -O3`)
+// Cross-Platform (Linux POSIX mmap/mprotect + Windows Win32 VirtualAlloc/VirtualProtect)
+// C++20 Runtime & ELF64 W^X Execution Header
 // ============================================================================
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
 
+#ifdef _WIN32
 extern "C" {
     int printf(const char* fmt, ...);
     int snprintf(char* buf, size_t size, const char* fmt, ...);
@@ -49,17 +50,36 @@ static inline double qpc_now_us() {
     return (static_cast<double>(cnt) * 1000000.0) / static_cast<double>(freq);
 }
 
-static inline double qpc_now_ms() {
-    return qpc_now_us() / 1000.0;
-}
-
 static inline bool file_exists(const char* path) {
     uint32_t attr = GetFileAttributesA(path);
     return (attr != 0xFFFFFFFFU);
 }
+#else
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+
+static inline double qpc_now_us() {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return static_cast<double>(ts.tv_sec) * 1000000.0 + static_cast<double>(ts.tv_nsec) / 1000.0;
+}
+
+static inline bool file_exists(const char* path) {
+    return access(path, F_OK) == 0;
+}
+#endif
+
+static inline double qpc_now_ms() {
+    return qpc_now_us() / 1000.0;
+}
 
 static inline uint8_t* load_file_bytes(const char* path, size_t* out_size) {
-    void* f = fopen(path, "rb");
+    FILE* f = reinterpret_cast<FILE*>(fopen(path, "rb"));
     if (!f) {
         *out_size = 0;
         return nullptr;
@@ -68,7 +88,10 @@ static inline uint8_t* load_file_bytes(const char* path, size_t* out_size) {
     long sz = ftell(f);
     fseek(f, 0, 0); // SEEK_SET
     uint8_t* buf = static_cast<uint8_t*>(malloc(static_cast<size_t>(sz) + 64));
-    if (sz > 0) fread(buf, 1, static_cast<size_t>(sz), f);
+    if (sz > 0) {
+        size_t r = fread(buf, 1, static_cast<size_t>(sz), f);
+        (void)r;
+    }
     buf[sz] = 0;
     fclose(f);
     *out_size = static_cast<size_t>(sz);
@@ -76,7 +99,7 @@ static inline uint8_t* load_file_bytes(const char* path, size_t* out_size) {
 }
 
 static inline bool write_file_bytes(const char* path, const void* data, size_t size) {
-    void* f = fopen(path, "wb");
+    FILE* f = reinterpret_cast<FILE*>(fopen(path, "wb"));
     if (!f) return false;
     if (size > 0) fwrite(data, 1, size, f);
     fclose(f);
@@ -104,8 +127,7 @@ static inline int parse_win32_cmdline(char* cmd_line, char** argv, int max_args)
 }
 
 // Executes a 64-bit ELF binary linked at 0x40000000 directly on the host x86-64 CPU
-// using strict two-phase W^X (`VirtualAlloc(PAGE_READWRITE)` -> `VirtualProtect(PAGE_EXECUTE_READ)`),
-// preserving non-volatile Windows x64 registers (rbx, rbp, rdi, rsi, r12-r15).
+// using strict two-phase W^X (PROT_READ|PROT_WRITE -> PROT_READ|PROT_EXEC).
 static inline int64_t execute_elf64_native_wx(const char* elf_path, uint64_t far_cave_vma = 0, uint64_t far_cave_file_off = 0) {
     size_t elf_len = 0;
     uint8_t* elf = load_file_bytes(elf_path, &elf_len);
@@ -117,11 +139,21 @@ static inline int64_t execute_elf64_native_wx(const char* elf_path, uint64_t far
     uint16_t e_phnum = *reinterpret_cast<const uint16_t*>(elf + 56);
 
     constexpr uint64_t FIXED_BASE = 0x40000000ULL;
-    uint8_t* mem = static_cast<uint8_t*>(VirtualAlloc(reinterpret_cast<void*>(FIXED_BASE), 16 * 1024 * 1024, 0x3000, 0x04));
+    constexpr size_t MAP_LEN = 16 * 1024 * 1024;
+#ifdef _WIN32
+    uint8_t* mem = static_cast<uint8_t*>(VirtualAlloc(reinterpret_cast<void*>(FIXED_BASE), MAP_LEN, 0x3000, 0x04));
     if (!mem) {
         free(elf);
         return -999998;
     }
+#else
+    void* raw_map = mmap(reinterpret_cast<void*>(FIXED_BASE), MAP_LEN, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+    if (raw_map == MAP_FAILED) {
+        free(elf);
+        return -999998;
+    }
+    uint8_t* mem = static_cast<uint8_t*>(raw_map);
+#endif
 
     for (uint16_t i = 0; i < e_phnum; ++i) {
         const uint8_t* ph = elf + e_phoff + i * e_phentsize;
@@ -140,7 +172,6 @@ static inline int64_t execute_elf64_native_wx(const char* elf_path, uint64_t far
     uint8_t* far_mem = nullptr;
     uint64_t far_page = far_cave_vma & ~0xFFFFULL;
     if (far_cave_vma != 0) {
-        // Compute file offset of VMA (far_cave_vma - 0xC0000000) from PT_LOAD headers
         uint64_t orig_vma = far_cave_vma - 0xC0000000ULL;
         uint64_t cave_f_off = far_cave_file_off;
         for (uint16_t i = 0; i < e_phnum; ++i) {
@@ -154,19 +185,25 @@ static inline int64_t execute_elf64_native_wx(const char* elf_path, uint64_t far
                 break;
             }
         }
+#ifdef _WIN32
         far_mem = static_cast<uint8_t*>(VirtualAlloc(reinterpret_cast<void*>(far_page), 0x20000, 0x3000, 0x04));
         if (far_mem) {
             uint8_t* dst_cave = reinterpret_cast<uint8_t*>(far_cave_vma);
-            for (size_t b = 0; b < 4096; ++b) {
-                dst_cave[b] = elf[cave_f_off + b];
-            }
+            for (size_t b = 0; b < 4096; ++b) dst_cave[b] = elf[cave_f_off + b];
             uint32_t old_fp = 0;
             VirtualProtect(far_mem, 0x20000, 0x20, &old_fp);
         }
+#else
+        void* f_map = mmap(reinterpret_cast<void*>(far_page), 0x20000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+        if (f_map != MAP_FAILED) {
+            far_mem = static_cast<uint8_t*>(f_map);
+            uint8_t* dst_cave = reinterpret_cast<uint8_t*>(far_cave_vma);
+            for (size_t b = 0; b < 4096; ++b) dst_cave[b] = elf[cave_f_off + b];
+            mprotect(far_mem, 0x20000, PROT_READ | PROT_EXEC);
+        }
+#endif
     }
 
-    // Emit a tiny register-preservation wrapper at mem + 0xF00000 that saves Windows x64
-    // non-volatile rdi & rsi before calling e_entry
     uint8_t* tramp = mem + 0xF00000;
     tramp[0] = 0x57; // push rdi
     tramp[1] = 0x56; // push rsi
@@ -177,7 +214,7 @@ static inline int64_t execute_elf64_native_wx(const char* elf_path, uint64_t far
     tramp[15] = 0x5F; // pop rdi
     tramp[16] = 0xC3; // ret
 
-    // Transition executable segments to PAGE_EXECUTE_READ (0x20)
+#ifdef _WIN32
     uint32_t old_prot = 0;
     for (uint16_t i = 0; i < e_phnum; ++i) {
         const uint8_t* ph = elf + e_phoff + i * e_phentsize;
@@ -190,13 +227,33 @@ static inline int64_t execute_elf64_native_wx(const char* elf_path, uint64_t far
         }
     }
     VirtualProtect(tramp, 4096, 0x20, &old_prot);
+#else
+    for (uint16_t i = 0; i < e_phnum; ++i) {
+        const uint8_t* ph = elf + e_phoff + i * e_phentsize;
+        uint32_t p_type = *reinterpret_cast<const uint32_t*>(ph + 0);
+        uint32_t p_flags = *reinterpret_cast<const uint32_t*>(ph + 4);
+        uint64_t p_vaddr = *reinterpret_cast<const uint64_t*>(ph + 16);
+        uint64_t p_memsz = *reinterpret_cast<const uint64_t*>(ph + 40);
+        if (p_type == 1 && (p_flags & 0x1) && p_vaddr >= FIXED_BASE) {
+            uint64_t page_start = (p_vaddr - FIXED_BASE) & ~0xFFFULL;
+            size_t len_aligned = ((p_memsz + 0x1FFFULL) & ~0xFFFULL);
+            mprotect(mem + page_start, len_aligned, PROT_READ | PROT_EXEC);
+        }
+    }
+    mprotect(tramp, 4096, PROT_READ | PROT_EXEC);
+#endif
 
     using EntryFn = int64_t (*)();
     EntryFn fn = reinterpret_cast<EntryFn>(tramp);
     int64_t ret = fn();
 
+#ifdef _WIN32
     if (far_mem) VirtualFree(far_mem, 0, 0x8000);
     VirtualFree(mem, 0, 0x8000);
+#else
+    if (far_mem) munmap(far_mem, 0x20000);
+    munmap(mem, MAP_LEN);
+#endif
     free(elf);
     return ret;
 }

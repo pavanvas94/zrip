@@ -160,9 +160,15 @@ static int run_native_cpp20_suite() {
     return 0;
 }
 
+#ifdef _WIN32
 extern "C" int64_t _start() {
     int code = run_native_cpp20_suite();
     fflush(nullptr);
     exit(code);
     return code;
 }
+#else
+int main() {
+    return run_native_cpp20_suite();
+}
+#endif

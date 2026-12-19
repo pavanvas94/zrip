@@ -17,7 +17,7 @@ jobs:
 
       - name: Compile and run native C++20 ELF64 engine & test runner (-O3)
         run: |
-          clang++ -std=c++20 -O3 src/zrip_cpp20_test_runner.cpp -o zrip_test_runner_ci
+          clang++ -std=c++20 -O3 src/zrip_cpp20_test_runner.cpp src/zrip_native_engine.cpp -o zrip_test_runner_ci
           ./zrip_test_runner_ci
 
       - name: Verify 44-case differential report & benchmark artifacts
