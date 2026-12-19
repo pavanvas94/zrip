@@ -1,0 +1,212 @@
+[
+  {
+    "case_id": "TC0",
+    "title": "Cold Full-Project Baseline Build (8 Headers + 6 TUs, 400 Functions)",
+    "exit_code_trad": 88,
+    "exit_code_zrip": 88,
+    "verified_identical": true,
+    "speedup_x": 6.23,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 77.73870000005445,
+      "ir_and_codegen_ms": 67.68639999995685,
+      "link_or_patch_ms": 2.184700000043449,
+      "total_ms": 147.60980000005475,
+      "functions_parsed": 1161,
+      "functions_compiled": 1161,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Baseline",
+      "preprocess_and_parse_ms": 21.33789999993496,
+      "ir_and_codegen_ms": 1.4094000000568485,
+      "link_or_patch_ms": 0.9600000000773434,
+      "total_ms": 23.707300000069154,
+      "functions_parsed": 201,
+      "functions_compiled": 361,
+      "patch_action": "BASELINE_CAVE_ALLOC",
+      "binary_size_bytes": 361984
+    }
+  },
+  {
+    "case_id": "TC1",
+    "title": "1-Line Function Edit \u2014 In-Place .text Overwrite (Fits in 64B Slot)",
+    "exit_code_trad": 107,
+    "exit_code_zrip": 107,
+    "verified_identical": true,
+    "speedup_x": 11.29,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 14.741599999979371,
+      "ir_and_codegen_ms": 10.742400000026464,
+      "link_or_patch_ms": 2.128699999957462,
+      "total_ms": 27.612699999963297,
+      "functions_parsed": 200,
+      "functions_compiled": 200,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Fast-Path (With ZRIP)",
+      "preprocess_and_parse_ms": 2.218599999878279,
+      "ir_and_codegen_ms": 0.015200000007098424,
+      "link_or_patch_ms": 0.2116000000569329,
+      "total_ms": 2.4453999999423104,
+      "functions_parsed": 40,
+      "functions_compiled": 1,
+      "patch_action": "IN_PLACE_TEXT",
+      "binary_size_bytes": 361984
+    }
+  },
+  {
+    "case_id": "TC2",
+    "title": "Function Outgrows 64B Slot \u2014 5-Byte 0xE9 JMP Detour to .patch Code Cave",
+    "exit_code_trad": 123,
+    "exit_code_zrip": 123,
+    "verified_identical": true,
+    "speedup_x": 10.24,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 12.577800000144634,
+      "ir_and_codegen_ms": 10.902399999849877,
+      "link_or_patch_ms": 2.0890000000690634,
+      "total_ms": 25.569200000063574,
+      "functions_parsed": 200,
+      "functions_compiled": 200,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Fast-Path (With ZRIP)",
+      "preprocess_and_parse_ms": 2.271500000006199,
+      "ir_and_codegen_ms": 0.027099999897473026,
+      "link_or_patch_ms": 0.1991000001453358,
+      "total_ms": 2.497700000049008,
+      "functions_parsed": 40,
+      "functions_compiled": 1,
+      "patch_action": "CODE_CAVE_TRAMPOLINE",
+      "binary_size_bytes": 361984
+    }
+  },
+  {
+    "case_id": "TC3",
+    "title": "Cross-Module Call Edit \u2014 In-Memory R_X86_64_PC32 Relocation Patching",
+    "exit_code_trad": 125,
+    "exit_code_zrip": 125,
+    "verified_identical": true,
+    "speedup_x": 11.64,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 13.843500000120912,
+      "ir_and_codegen_ms": 10.590199999796823,
+      "link_or_patch_ms": 2.0008000001325854,
+      "total_ms": 26.43450000005032,
+      "functions_parsed": 200,
+      "functions_compiled": 200,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Fast-Path (With ZRIP)",
+      "preprocess_and_parse_ms": 2.045699999825956,
+      "ir_and_codegen_ms": 0.023499999997511622,
+      "link_or_patch_ms": 0.20240000003468595,
+      "total_ms": 2.2715999998581538,
+      "functions_parsed": 40,
+      "functions_compiled": 1,
+      "patch_action": "CODE_CAVE_TRAMPOLINE",
+      "binary_size_bytes": 361984
+    }
+  },
+  {
+    "case_id": "TC4",
+    "title": "Multi-Function Edit (3 Modified, 37 Pruned in congestion_ctrl.cpp)",
+    "exit_code_trad": 146,
+    "exit_code_zrip": 146,
+    "verified_identical": true,
+    "speedup_x": 11.56,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 12.018500000067434,
+      "ir_and_codegen_ms": 9.84070000004067,
+      "link_or_patch_ms": 2.1091000000978966,
+      "total_ms": 23.968300000206,
+      "functions_parsed": 200,
+      "functions_compiled": 200,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Fast-Path (With ZRIP)",
+      "preprocess_and_parse_ms": 1.551500000005035,
+      "ir_and_codegen_ms": 0.027499999987412593,
+      "link_or_patch_ms": 0.49400000011701195,
+      "total_ms": 2.0730000001094595,
+      "functions_parsed": 40,
+      "functions_compiled": 3,
+      "patch_action": "IN_PLACE_TEXT",
+      "binary_size_bytes": 361984
+    }
+  },
+  {
+    "case_id": "TC5",
+    "title": "Shared Header Struct ABI Mutation (sizeof(PacketHeader) 24B -> 40B) \u2014 Tier-2 Fallback",
+    "exit_code_trad": 162,
+    "exit_code_zrip": 162,
+    "verified_identical": true,
+    "speedup_x": 6.82,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 79.919400000108,
+      "ir_and_codegen_ms": 69.19560000005731,
+      "link_or_patch_ms": 2.4654999999711436,
+      "total_ms": 151.58050000013645,
+      "functions_parsed": 1161,
+      "functions_compiled": 1161,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Tier-2 Fallback (Header ABI Changed)",
+      "preprocess_and_parse_ms": 19.69690000009905,
+      "ir_and_codegen_ms": 1.5473999999358057,
+      "link_or_patch_ms": 0.9789999999156862,
+      "total_ms": 22.22329999995054,
+      "functions_parsed": 201,
+      "functions_compiled": 361,
+      "patch_action": "ABI_FALLBACK_REBUILD",
+      "binary_size_bytes": 361984
+    }
+  },
+  {
+    "case_id": "TC6",
+    "title": "50k-LOC Expanded Header Stress Test \u2014 1-Line Edit in packet_router.cpp",
+    "exit_code_trad": 146,
+    "exit_code_zrip": 146,
+    "verified_identical": true,
+    "speedup_x": 35.29,
+    "trad": {
+      "mode": "Traditional (Without ZRIP)",
+      "preprocess_and_parse_ms": 41.50370000002113,
+      "ir_and_codegen_ms": 44.44929999999658,
+      "link_or_patch_ms": 7.444099999929676,
+      "total_ms": 93.39709999994739,
+      "functions_parsed": 680,
+      "functions_compiled": 680,
+      "patch_action": "FULL_EXE_REWRITE",
+      "binary_size_bytes": 361984
+    },
+    "zrip": {
+      "mode": "ZRIP Fast-Path (With ZRIP)",
+      "preprocess_and_parse_ms": 2.420999999912965,
+      "ir_and_codegen_ms": 0.017699999943943112,
+      "link_or_patch_ms": 0.20760000006703194,
+      "total_ms": 2.64629999992394,
+      "functions_parsed": 40,
+      "functions_compiled": 1,
+      "patch_action": "IN_PLACE_TEXT",
+      "binary_size_bytes": 361984
+    }
+  }
+]

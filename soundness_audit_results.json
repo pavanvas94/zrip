@@ -1,0 +1,88 @@
+[
+  {
+    "fuzz_id": "FZ1_CONSTEXPR",
+    "construct": "constexpr Value Mutation (`kConstexprLimit: 10 -> 99`)",
+    "dirty_functions_detected": [
+      "use_constexpr_val"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ2_CONSTEVAL",
+    "construct": "consteval Function Body Mutation (`return 15 -> return 63`)",
+    "dirty_functions_detected": [
+      "use_consteval_fn"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ3_INLINE_VAR",
+    "construct": "C++17 inline Variable Mutation (`g_inline_scale: 3 -> 12`)",
+    "dirty_functions_detected": [
+      "use_inline_var"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ4_IF_CONSTEXPR",
+    "construct": "`if constexpr` Branch Flip (`kEnableFastPath: 0 -> 1`)",
+    "dirty_functions_detected": [
+      "use_if_constexpr"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ5_DEFAULT_ARG",
+    "construct": "Default Function Argument Mutation (`bias = 5 -> bias = 50`)",
+    "dirty_functions_detected": [
+      "use_default_fn_arg"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ6_DEFAULT_TMPL",
+    "construct": "Default Template Policy Argument (`Policy = DefaultMult2 -> DefaultMult8`)",
+    "dirty_functions_detected": [
+      "use_default_tmpl"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ7_MACRO_REDEF",
+    "construct": "Preprocessor `#define` Redefinition (`HEADER_PACKET_SHIFT: 4 -> 32`)",
+    "dirty_functions_detected": [
+      "use_macro_def"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "FZ8_OVERLOAD_SET",
+    "construct": "Overload Set Injection (`overloaded_dispatch(int)` added alongside `(int64_t)`)",
+    "dirty_functions_detected": [
+      "use_overload_set"
+    ],
+    "unaffected_pruned": 9,
+    "false_negatives": 0,
+    "status": "PASSED"
+  },
+  {
+    "fuzz_id": "ELF64_LARGE_CODE_MODEL",
+    "construct": ">2GB R_X86_64_PC32 / 0xE9 Overflow Guard -> 14-Byte FF 25 [RIP+0] Veneer",
+    "trampoline_hex": "ff 25 00 00 00 00 00 10 00 80 01 00 00 00",
+    "status": "PASSED"
+  }
+]

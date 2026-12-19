@@ -1,0 +1,272 @@
+[
+  {
+    "case_id": "TC01",
+    "title": "Cold Baseline Build (640 Header Inlines + Templates + 6 TUs, PE32+ & ELF64)",
+    "trad_ms": 754.7,
+    "zrip_ms": 84.61,
+    "speedup_x": 8.9,
+    "trad_funcs_compiled": 4042,
+    "zrip_funcs_compiled": 842,
+    "zrip_funcs_pruned": 0,
+    "patch_actions": "BASELINE_ELF_PE_INIT",
+    "cpu_return": 122,
+    "extra_notes": "Verified both PE32+ executable and ELF64 (\\x7fELF) binary generation.",
+    "trad_breakdown": {
+      "parse": 515.71,
+      "codegen": 179.48,
+      "link": 59.51
+    },
+    "zrip_breakdown": {
+      "parse": 78.18,
+      "codegen": 2.24,
+      "patch": 4.19
+    }
+  },
+  {
+    "case_id": "TC02",
+    "title": "1-Line Function Body Edit \u2014 In-Place .text Overwrite",
+    "trad_ms": 117.96,
+    "zrip_ms": 12.95,
+    "speedup_x": 9.1,
+    "trad_funcs_compiled": 681,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 680,
+    "patch_actions": "IN_PLACE_TEXT",
+    "cpu_return": 134,
+    "extra_notes": "",
+    "trad_breakdown": {
+      "parse": 70.59,
+      "codegen": 15.71,
+      "link": 31.65
+    },
+    "zrip_breakdown": {
+      "parse": 2.38,
+      "codegen": 0.07,
+      "patch": 10.5
+    }
+  },
+  {
+    "case_id": "TC03",
+    "title": "Function Outgrows 64B Slot \u2014 5-Byte 0xE9 JMP Detour to .patch Code Cave",
+    "trad_ms": 124.73,
+    "zrip_ms": 17.18,
+    "speedup_x": 7.3,
+    "trad_funcs_compiled": 681,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 680,
+    "patch_actions": "CODE_CAVE_TRAMPOLINE",
+    "cpu_return": 154,
+    "extra_notes": "",
+    "trad_breakdown": {
+      "parse": 71.2,
+      "codegen": 20.9,
+      "link": 32.64
+    },
+    "zrip_breakdown": {
+      "parse": 6.09,
+      "codegen": 0.06,
+      "patch": 11.03
+    }
+  },
+  {
+    "case_id": "TC04",
+    "title": "Template COMDAT Reuse \u2014 Existing clamp_metric<int> Pruned & Bound to .text VMA",
+    "trad_ms": 120.78,
+    "zrip_ms": 12.27,
+    "speedup_x": 9.8,
+    "trad_funcs_compiled": 681,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 680,
+    "patch_actions": "IN_PLACE_TEXT",
+    "cpu_return": 154,
+    "extra_notes": "Worklist BFS Pruner reused existing _Z12clamp_metricI3intE in .text (only 1 func compiled).",
+    "trad_breakdown": {
+      "parse": 71.83,
+      "codegen": 22.26,
+      "link": 26.69
+    },
+    "zrip_breakdown": {
+      "parse": 2.5,
+      "codegen": 0.05,
+      "patch": 9.72
+    }
+  },
+  {
+    "case_id": "TC05",
+    "title": "Template COMDAT Instantiation \u2014 Brand-New scale_window<int64_t> Emitted to .patch",
+    "trad_ms": 108.73,
+    "zrip_ms": 11.69,
+    "speedup_x": 9.3,
+    "trad_funcs_compiled": 681,
+    "zrip_funcs_compiled": 2,
+    "zrip_funcs_pruned": 679,
+    "patch_actions": "CODE_CAVE_TRAMPOLINE+NEW_TEMPLATE_IN_CAVE",
+    "cpu_return": 152,
+    "extra_notes": "Worklist BFS Pruner compiled both validate_session and new _Z12scale_windowI7int64_tE into .patch.",
+    "trad_breakdown": {
+      "parse": 69.03,
+      "codegen": 17.76,
+      "link": 21.94
+    },
+    "zrip_breakdown": {
+      "parse": 1.89,
+      "codegen": 0.05,
+      "patch": 9.76
+    }
+  },
+  {
+    "case_id": "TC06",
+    "title": "Anonymous Namespace STB_LOCAL Collision Immunity (local_hash in 2 TUs)",
+    "trad_ms": 85.05,
+    "zrip_ms": 11.86,
+    "speedup_x": 7.2,
+    "trad_funcs_compiled": 681,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 680,
+    "patch_actions": "IN_PLACE_TEXT",
+    "cpu_return": 182,
+    "extra_notes": "Scoped mangling (_ZL_session_mgr_cpp__Z10local_hash) prevented collision with packet_router.cpp.",
+    "trad_breakdown": {
+      "parse": 49.38,
+      "codegen": 13.28,
+      "link": 22.39
+    },
+    "zrip_breakdown": {
+      "parse": 1.88,
+      "codegen": 0.03,
+      "patch": 9.96
+    }
+  },
+  {
+    "case_id": "TC07",
+    "title": "Preprocessor __LINE__ Shift Immunity (25 Lines Inserted at Top of TU)",
+    "trad_ms": 88.24,
+    "zrip_ms": 12.13,
+    "speedup_x": 7.3,
+    "trad_funcs_compiled": 680,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 679,
+    "patch_actions": "IN_PLACE_TEXT",
+    "cpu_return": 185,
+    "extra_notes": "39 downstream functions using __LINE__ were 100% pruned via function-relative line normalization.",
+    "trad_breakdown": {
+      "parse": 49.09,
+      "codegen": 17.88,
+      "link": 21.27
+    },
+    "zrip_breakdown": {
+      "parse": 2.07,
+      "codegen": 0.03,
+      "patch": 10.03
+    }
+  },
+  {
+    "case_id": "TC08",
+    "title": "RAII Destructor Execution & .gcc_except_table (LSDA) Unwind Patching",
+    "trad_ms": 88.48,
+    "zrip_ms": 11.51,
+    "speedup_x": 7.7,
+    "trad_funcs_compiled": 680,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 679,
+    "patch_actions": "CODE_CAVE_TRAMPOLINE",
+    "cpu_return": 200,
+    "extra_notes": "Verified ~ScopedAuditGuard executed on CPU & LSDA table patched at RVA 0x5d000 (LP+130).",
+    "trad_breakdown": {
+      "parse": 50.35,
+      "codegen": 14.64,
+      "link": 23.49
+    },
+    "zrip_breakdown": {
+      "parse": 2.14,
+      "codegen": 0.05,
+      "patch": 9.32
+    }
+  },
+  {
+    "case_id": "TC09",
+    "title": "Switch Jump Table (.rodata) & Persistent Static Local Variable (.data) Across 3 Calls",
+    "trad_ms": 84.67,
+    "zrip_ms": 11.79,
+    "speedup_x": 7.2,
+    "trad_funcs_compiled": 680,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 679,
+    "patch_actions": "CODE_CAVE_TRAMPOLINE",
+    "cpu_return": [
+      213,
+      221,
+      229
+    ],
+    "extra_notes": "Ran main() 3x in memory: static int hop_accum incremented +8 each run (201 -> 209 -> 217).",
+    "trad_breakdown": {
+      "parse": 50.13,
+      "codegen": 12.98,
+      "link": 21.56
+    },
+    "zrip_breakdown": {
+      "parse": 1.77,
+      "codegen": 0.05,
+      "patch": 9.97
+    }
+  },
+  {
+    "case_id": "TC10",
+    "title": "DWARF Debugger Parity (addr2line / gdb Breakpoint Resolution in .patch Cave)",
+    "trad_ms": 0.0,
+    "zrip_ms": 0.04,
+    "speedup_x": 1.0,
+    "trad_funcs_compiled": 0,
+    "zrip_funcs_compiled": 0,
+    "zrip_funcs_pruned": 0,
+    "patch_actions": "DWARF_SUBPROGRAM_RELOCATED",
+    "cpu_return": "line 166",
+    "extra_notes": "PC 0x41018 inside .patch resolved to DW_TAG_subprogram [0x41000..0x4115e], line 166."
+  },
+  {
+    "case_id": "TC11",
+    "title": "Post-Prune AddressSanitizer (-fsanitize=address) Redzone Trap Verification",
+    "trad_ms": 85.81,
+    "zrip_ms": 10.67,
+    "speedup_x": 8.0,
+    "trad_funcs_compiled": 641,
+    "zrip_funcs_compiled": 1,
+    "zrip_funcs_pruned": 640,
+    "patch_actions": "IN_PLACE_TEXT",
+    "cpu_return": 999,
+    "extra_notes": "In-bounds offset(24) -> returned 26 (shadow=0x00); Out-of-bounds offset(96) -> caught by ASan trap 999 (shadow=0xF1)!",
+    "trad_breakdown": {
+      "parse": 47.87,
+      "codegen": 15.09,
+      "link": 22.84
+    },
+    "zrip_breakdown": {
+      "parse": 1.17,
+      "codegen": 0.03,
+      "patch": 9.47
+    }
+  },
+  {
+    "case_id": "TC12",
+    "title": "Header Struct ABI Layout Mutation (sizeof(PacketHeader) 24B -> 40B) \u2014 Tier-2 Fallback",
+    "trad_ms": 587.56,
+    "zrip_ms": 66.52,
+    "speedup_x": 8.8,
+    "trad_funcs_compiled": 4043,
+    "zrip_funcs_compiled": 843,
+    "zrip_funcs_pruned": 0,
+    "patch_actions": "ABI_FALLBACK_REBUILD",
+    "cpu_return": 229,
+    "extra_notes": "",
+    "trad_breakdown": {
+      "parse": 393.87,
+      "codegen": 139.3,
+      "link": 54.39
+    },
+    "zrip_breakdown": {
+      "parse": 61.62,
+      "codegen": 1.35,
+      "patch": 3.55
+    }
+  }
+]

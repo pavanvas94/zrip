@@ -1,0 +1,42 @@
+{
+  "total_vectors": 44,
+  "total_elapsed_s": 97.78,
+  "suites": [
+    {
+      "suite": "Suite 1 (NAT1-NAT5, 5 cases): Native C++20 -O3 Engine + libclangAST + llvm::Module IR",
+      "script": "run_native_cpp20_ast_ir_benchmarks.py",
+      "elapsed_s": 0.4,
+      "status": "PASSED"
+    },
+    {
+      "suite": "Suite 2 (FZ1-FZ10, 10 cases): Header Soundness Fuzzer, >2GB & 8-Worker flock",
+      "script": "run_soundness_fuzzer_and_audit.py",
+      "elapsed_s": 0.68,
+      "status": "PASSED"
+    },
+    {
+      "suite": "Suite 3 (BYO1-BYO5, 5 cases): Standalone zcc.py on External User C++20 Codebase",
+      "script": "test_user_own_code_with_zcc.py",
+      "elapsed_s": 2.19,
+      "status": "PASSED"
+    },
+    {
+      "suite": "Suite 4 (CL1-CL6,   6 cases): Upstream Clang 18.1.6 + LLD 18.1.6 C++20 libc++ STL",
+      "script": "run_clang18_stl_benchmarks.py",
+      "elapsed_s": 15.9,
+      "status": "PASSED"
+    },
+    {
+      "suite": "Suite 5 (TC01-TC12, 12 cases): Resident Single-Pass & 12 Edge-Case Validation Suite",
+      "script": "run_v1_validation_suite.py",
+      "elapsed_s": 3.04,
+      "status": "PASSED"
+    },
+    {
+      "suite": "Suite 6 (ENT1-ENT6, 6 cases): Enterprise nlohmann/json (24.7k LOC) + LZ4 (3.7k LOC)",
+      "script": "run_enterprise_oss_benchmark.py",
+      "elapsed_s": 75.56,
+      "status": "PASSED"
+    }
+  ]
+}

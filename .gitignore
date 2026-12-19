@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.zripc_cache/
+.zcc_cache/
+*.o
+*.pch
+!bin/*

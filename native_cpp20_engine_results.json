@@ -1,0 +1,111 @@
+{
+  "clang18_ast_dump": {
+    "ast_parse_ms": 24.81,
+    "functions_extracted": 10,
+    "sample_decls": [
+      {
+        "name": "unaffected_func_a",
+        "qualType": "int64_t (int64_t)",
+        "begin_offset": 23,
+        "end_offset": 107,
+        "referenced_decls": [
+          "x"
+        ]
+      },
+      {
+        "name": "unaffected_func_b",
+        "qualType": "int64_t (int64_t)",
+        "begin_offset": 110,
+        "end_offset": 192,
+        "referenced_decls": [
+          "x"
+        ]
+      },
+      {
+        "name": "use_constexpr_val",
+        "qualType": "int64_t (int64_t)",
+        "begin_offset": 197,
+        "end_offset": 295,
+        "referenced_decls": [
+          "kConstexprLimit",
+          "x"
+        ]
+      },
+      {
+        "name": "use_consteval_fn",
+        "qualType": "int64_t (int64_t)",
+        "begin_offset": 298,
+        "end_offset": 408,
+        "referenced_decls": [
+          "compute_compile_time_mask",
+          "x"
+        ]
+      },
+      {
+        "name": "use_inline_var",
+        "qualType": "int64_t (int64_t)",
+        "begin_offset": 411,
+        "end_offset": 508,
+        "referenced_decls": [
+          "g_inline_scale",
+          "x"
+        ]
+      }
+    ]
+  },
+  "native_cpp20_llvm_ir_pruner": {
+    "functions_retained": 5,
+    "functions_externalized_to_declare": 9,
+    "cpp20_ir_prune_us": 7.51,
+    "clang_ir_backend_ms": 27.04,
+    "cpp20_elf64_patch_us": 4.11,
+    "verified_cpu_return": 790
+  },
+  "native_cpp20_elf64_patch_benchmarks": [
+    {
+      "case": "NAT1 (FZ1 constexpr)",
+      "python_patch_us": 370.0,
+      "cpp20_patch_us": 3.56,
+      "cpp20_patch_ms": 0.0036,
+      "speedup_over_python": "104.1x",
+      "action_mask": 1,
+      "verified_cpu_return": 380
+    },
+    {
+      "case": "NAT2 (FZ3 inline + GOT relax)",
+      "python_patch_us": 500.0,
+      "cpp20_patch_us": 3.43,
+      "cpp20_patch_ms": 0.0034,
+      "speedup_over_python": "146.0x",
+      "action_mask": 1,
+      "verified_cpu_return": 300
+    },
+    {
+      "case": "NAT3 (FZ8 Overload Injection)",
+      "python_patch_us": 400.0,
+      "cpp20_patch_us": 3.45,
+      "cpp20_patch_ms": 0.0035,
+      "speedup_over_python": "115.9x",
+      "action_mask": 9,
+      "verified_cpu_return": 790
+    },
+    {
+      "case": "NAT4 (FZ9 +3.00 GB 14B FF 25 + Veneer)",
+      "python_patch_us": 400.0,
+      "cpp20_patch_us": 3.38,
+      "cpp20_patch_ms": 0.0034,
+      "speedup_over_python": "118.3x",
+      "action_mask": 20,
+      "verified_cpu_return": 45874
+    },
+    {
+      "case": "NAT5 (Native C++20 llvm::Module IR Prune + Patch)",
+      "python_patch_us": 450.0,
+      "cpp20_patch_us": 3.7,
+      "cpp20_patch_ms": 0.0037,
+      "speedup_over_python": "121.8x",
+      "action_mask": 9,
+      "verified_cpu_return": 790
+    }
+  ]
+}
